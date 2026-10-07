@@ -20,22 +20,33 @@ of the CURE-NGS panel harmonization framework.
 
 ## Install the supported Docker distribution
 
+Version 0.2.6 corrects real VEP/vcf2maf option incompatibility, parallel
+temporary-file collisions, and legacy VCF sanitation failures. The old 0.2.5
+full image must not be used for real annotation. See the
+[hotfix and validation scope](https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework/blob/v0.2.6/docs/ANNOTATION_HOTFIX.md)
+and the [Docker-only quickstart](https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework/blob/v0.2.6/docs/DOCKER_ONLY_QUICKSTART.md).
+Large FASTAs, matched VEP caches, and optional chains remain external,
+read-only mounts selected explicitly by the user. Cache-unsupported and
+incompatible mitochondrial variants are preserved in a separate VCF, not
+silently lost or incorrectly annotated. Exact annotation row accounting is
+required before a MAF is published.
+
 1. Install [Docker Desktop](https://docs.docker.com/desktop/) on Windows/macOS
    or [Docker Engine](https://docs.docker.com/engine/install/) on Linux.
 2. Confirm that Docker is running with `docker version`.
-3. Build the exact audited `v0.2.3` source if a local build is required:
+3. Build the exact audited `v0.2.6` source if a local build is required:
 
 ```bash
-git clone --branch v0.2.3 --depth 1 https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework.git
+git clone --branch v0.2.6 --depth 1 https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework.git
 cd cure-ngs-panel-harmonization-framework
-docker build --file docker/Dockerfile --tag cure-ngs-harmonizer:0.2.3 .
+docker build --file docker/Dockerfile --tag cure-ngs-harmonizer:0.2.6 .
 ```
 
 The released full and core images can be downloaded without a GitHub login:
 
 ```bash
-docker pull ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.3
-docker pull ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.3-core
+docker pull ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.6
+docker pull ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.6-core
 ```
 
 The full image contains VEP, Picard, and vcf2maf. The core image is the smaller
@@ -47,7 +58,7 @@ First-time users can run the network-free six-component tutorial with the
 public example data:
 
 ```bash
-git clone --branch v0.2.3 --depth 1 https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework.git
+git clone --branch v0.2.6 --depth 1 https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework.git
 cd cure-ngs-panel-harmonization-framework
 bash scripts/run_beginner_tutorial.sh
 ```
@@ -66,7 +77,7 @@ mkdir -p config
 
 docker run --rm --user "$(id -u):$(id -g)" \
   --volume "$PWD/config:/config" \
-  ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.3 \
+  ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.6 \
   init-reference-config /config/reference-config.json \
   --reference-root /references --cache-version 116
 
@@ -74,7 +85,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
 docker run --rm \
   --volume "$REFERENCE_DIR:/references:ro" \
   --volume "$PWD/config:/config:ro" \
-  ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.3 \
+  ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.6 \
   doctor-bundle --reference-config /config/reference-config.json \
   --reference-root /references
 
@@ -86,7 +97,7 @@ docker run --rm --read-only --tmpfs /tmp:size=2g,mode=1777 \
   --volume "$NGS_ROOT:/data/NGS_VCF" \
   --volume "$REFERENCE_DIR:/references:ro" \
   --volume "$PWD/config:/config:ro" \
-  ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.3 \
+  ghcr.io/ncdcbioinformatics/cure-ngs-harmonizer:0.2.6 \
   batch-vcf-to-maf --workspace-root /data/NGS_VCF \
   --reference-config /config/reference-config.json \
   --reference-root /references \
@@ -96,7 +107,7 @@ docker run --rm --read-only --tmpfs /tmp:size=2g,mode=1777 \
 The workspace command creates the manuscript/V1.3.3 directories
 `VCF_ALL`, `VCF_ALL_LOG`, `VCF_ALL_MAF`, and `VCF_ALL_TMP` beneath
 `NGS_ROOT`. See the audited
-[`v0.2.3` release](https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework/releases/tag/v0.2.3)
+[`v0.2.6` release](https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework/releases/tag/v0.2.6)
 and [public clean-install run](https://github.com/NCDCbioinformatics/cure-ngs-panel-harmonization-framework/actions/runs/33350796468).
 
 The left side of `--volume "$REFERENCE_DIR:/references:ro"` is selected by the
